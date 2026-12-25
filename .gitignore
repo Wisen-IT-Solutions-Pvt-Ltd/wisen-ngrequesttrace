@@ -1,0 +1,13 @@
+node_modules/
+dist/
+coverage/
+out-tsc/
+.angular/
+.vite-cache/
+*.tgz
+release/
+.env
+.env.*
+.npmrc
+*.log
+.size-consumer/

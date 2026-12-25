@@ -1,0 +1,103 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Typecheck, lint, test, build, size, package (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [20, 22, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run test:integration
+      - run: npm run test:ssr
+      - run: npm run test:coverage
+      - run: npm run build
+      - run: npm run size
+      - run: npm run pack:check
+      - run: npm run playground:build
+      - uses: actions/upload-artifact@v4
+        if: matrix.node == 24
+        with:
+          name: reports
+          path: |
+            coverage/coverage-summary.json
+            reports/size.json
+
+  compatibility:
+    name: Angular ${{ matrix.angular }}
+    needs: validate
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        angular: ['20', '21', '22']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build && npm run pack
+      - run: node scripts/compatibility.mjs ${{ matrix.angular }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: compatibility-${{ matrix.angular }}
+          path: reports/compatibility.json
+
+  benchmark:
+    name: Benchmarks and memory
+    needs: validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run benchmark
+      - uses: actions/upload-artifact@v4
+        with:
+          name: benchmark
+          path: |
+            reports/benchmark.json
+            reports/memory.json
+
+  security:
+    name: Dependency security
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=moderate
+      - name: Audit development dependencies (report only)
+        run: npm audit --audit-level=high || true
+      - uses: actions/dependency-review-action@v4
+        if: github.event_name == 'pull_request'

@@ -1,0 +1,75 @@
+{
+  "measuredAt": "2026-12-25T08:57:49.294Z",
+  "node": "v24.18.0",
+  "results": [
+    {
+      "angular": "20",
+      "installed": {
+        "@angular/core": "20.3.36",
+        "@angular/common": "20.3.36",
+        "typescript": "5.9.3",
+        "vitest": "3.2.7"
+      },
+      "tests": {
+        "suites": 46,
+        "passed": 146,
+        "failed": 0,
+        "total": 146,
+        "success": true
+      },
+      "typecheck": "pass",
+      "consumer": {
+        "build": "pass",
+        "gzipWithLibrary": 51535,
+        "gzipWithoutLibrary": 39531,
+        "incrementalGzip": 12004
+      }
+    },
+    {
+      "angular": "21",
+      "installed": {
+        "@angular/core": "21.2.28",
+        "@angular/common": "21.2.28",
+        "typescript": "5.9.3",
+        "vitest": "4.1.12"
+      },
+      "tests": {
+        "suites": 46,
+        "passed": 146,
+        "failed": 0,
+        "total": 146,
+        "success": true
+      },
+      "typecheck": "pass",
+      "consumer": {
+        "build": "pass",
+        "gzipWithLibrary": 51606,
+        "gzipWithoutLibrary": 39540,
+        "incrementalGzip": 12066
+      }
+    },
+    {
+      "angular": "22",
+      "installed": {
+        "@angular/core": "22.3.4",
+        "@angular/common": "22.3.4",
+        "typescript": "6.0.3",
+        "vitest": "4.1.12"
+      },
+      "tests": {
+        "suites": 46,
+        "passed": 146,
+        "failed": 0,
+        "total": 146,
+        "success": true
+      },
+      "typecheck": "pass",
+      "consumer": {
+        "build": "pass",
+        "gzipWithLibrary": 51551,
+        "gzipWithoutLibrary": 39536,
+        "incrementalGzip": 12015
+      }
+    }
+  ]
+}

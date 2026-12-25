@@ -1,0 +1,135 @@
+<header>
+  <h1>wisen-ngrequesttrace <small>playground</small></h1>
+  <p class="tagline">Every HTTP request has a story. Know where it started.</p>
+  <p class="note">All responses come from a local mock backend (no network). Diagnostics also print to the browser console.</p>
+</header>
+
+<section class="tiles">
+  <div class="tile"><b>{{ stats().total }}</b><span>observed executions</span></div>
+  <div class="tile"><b>{{ trace.activeRequestCount() }}</b><span>active</span></div>
+  <div class="tile bad"><b>{{ stats().failed }}</b><span>failed</span></div>
+  <div class="tile"><b>{{ stats().cancelled }}</b><span>cancelled</span></div>
+  <div class="tile"><b>{{ stats().averageDurationMs ?? 0 | number: '1.0-0' }} ms</b><span>average duration</span></div>
+  <div class="tile"><b>{{ stats().p95DurationMs ?? 0 | number: '1.0-0' }} ms</b><span>p95 (retained)</span></div>
+  <div class="tile"><b>{{ stats().maxConcurrency }}</b><span>max concurrency</span></div>
+  <div class="tile" [class.off]="!trace.enabled()"><b>{{ trace.enabled() ? 'on' : 'off' }}</b><span>tracing</span></div>
+</section>
+
+<main>
+  <section class="panel scenarios">
+    <h2>Scenarios</h2>
+    <div class="actions">
+      <button type="button" (click)="runAll()">Run all</button>
+      <button type="button" class="ghost" (click)="clear()">Clear</button>
+    </div>
+    <ol>
+      @for (s of scenarios; track s.n) {
+        <li><button type="button" (click)="s.run()">{{ s.n }}. {{ s.title }}</button></li>
+      }
+    </ol>
+    @if (showWidget()) {
+      <pg-short-lived />
+    }
+  </section>
+
+  <section class="panel">
+    <h2>Diagnostics</h2>
+    @for (d of diagnostics(); track d.timestamp + d.code + $index) {
+      <article class="diag" [class]="d.severity">
+        <header><code>{{ d.code }}</code> {{ d.title }} <em>{{ d.confidence }}</em></header>
+        <p>{{ d.message }}</p>
+        @if (d.suggestions.length) {
+          <ul>
+            @for (s of d.suggestions; track s) {
+              <li>{{ s }}</li>
+            }
+          </ul>
+        }
+      </article>
+    } @empty {
+      <p class="muted">No diagnostics yet. Run a scenario.</p>
+    }
+  </section>
+
+  <section class="panel wide">
+    <h2>Request history</h2>
+    <table>
+      <thead>
+        <tr><th>Request</th><th>Status</th><th>HTTP</th><th>ms</th><th>Source</th><th>Attempt</th><th>Codes</th></tr>
+      </thead>
+      <tbody>
+        @for (t of recent(); track t.id) {
+          <tr [class]="t.status">
+            <td><code>{{ t.method }} {{ t.url }}</code></td>
+            <td>{{ t.status }}</td>
+            <td>{{ t.responseStatus ?? '–' }}</td>
+            <td>{{ t.durationMs | number: '1.0-0' }}</td>
+            <td>{{ label(t) }}</td>
+            <td>{{ t.attempt }}{{ t.retryEvidence ? ' (' + t.retryEvidence + ')' : '' }}</td>
+            <td>
+              @for (d of t.diagnostics; track $index) {
+                <code>{{ d.code }}</code>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+
+  <section class="panel">
+    <h2>Frequently observed endpoints</h2>
+    <table>
+      <thead><tr><th>Endpoint</th><th>Count</th><th>Avg</th><th>Errors</th></tr></thead>
+      <tbody>
+        @for (e of endpoints(); track e.endpoint) {
+          <tr><td><code>{{ e.endpoint }}</code></td><td>{{ e.count }}</td><td>{{ e.averageDurationMs ?? 0 | number: '1.0-0' }} ms</td><td>{{ e.errors }}</td></tr>
+        }
+      </tbody>
+    </table>
+    <h2>Source attribution</h2>
+    <table>
+      <thead><tr><th>Source</th><th>Requests</th><th>Errors</th></tr></thead>
+      <tbody>
+        @for (s of sources(); track s.source) {
+          <tr><td>{{ s.source }}</td><td>{{ s.count }}</td><td>{{ s.errors }}</td></tr>
+        }
+      </tbody>
+    </table>
+  </section>
+
+  <section class="panel">
+    <h2>Request waterfall</h2>
+    <div class="waterfall">
+      @for (e of waterfall().entries; track e.id) {
+        <div class="row" [title]="e.endpoint">
+          <span class="lbl">{{ e.endpoint }}</span>
+          <span class="track"><span class="bar" [class]="e.status" [style.left]="bar(e).left" [style.width]="bar(e).width"></span></span>
+        </div>
+      }
+    </div>
+    <pre class="text">{{ waterfallText() }}</pre>
+    <h2>Custom reporter: failed requests ({{ reported().length }})</h2>
+    <ul>
+      @for (t of reported(); track t.id) {
+        <li><code>{{ t.method }} {{ t.url }}</code>: {{ t.status === 'error' ? t.error.kind : '' }}</li>
+      }
+    </ul>
+  </section>
+
+  @if (exported()) {
+    <section class="panel wide">
+      <h2>JSON export (sanitized)</h2>
+      <pre class="json">{{ exported() }}</pre>
+    </section>
+  }
+</main>
+
+<footer>
+  <p>
+    wisen-ngrequesttrace by <a href="https://www.javascripttrainingcourses.com/" title="Wisen IT Solutions">Wisen IT Solutions</a>, used in our
+    <a href="https://www.javascripttrainingcourses.com/frontend/angular-training/" title="Angular Course">Angular Course</a> and
+    <a href="https://www.javascripttrainingcourses.com/typescript-course/" title="TypeScript Course">TypeScript Course</a>.
+  </p>
+  <details><summary>Current statistics (JSON)</summary><pre>{{ stats() | json }}</pre></details>
+</footer>

@@ -1,0 +1,44 @@
+name: Release (manual)
+
+# Manually triggered. Publishing needs BOTH `dry_run: false` and approval of the
+# `npm-release` environment (configure required reviewers in the repository
+# settings). It uses npm trusted publishing (OIDC): no token is stored here.
+# Alternatively add an NPM_TOKEN secret to that environment.
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Only build and pack (no publish)'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    environment: npm-release
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          cache: npm
+      - run: npm ci
+      - run: npm run validate
+      - run: npm run pack
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tarball
+          path: release/*.tgz
+      - name: Publish to npm
+        if: ${{ !inputs.dry_run }}
+        run: npm publish ./dist/wisen-ngrequesttrace --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

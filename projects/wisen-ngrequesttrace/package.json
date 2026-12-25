@@ -1,0 +1,43 @@
+{
+  "name": "wisen-ngrequesttrace",
+  "version": "0.1.0",
+  "description": "Angular HttpClient request tracing and diagnostics: component and service attribution, duplicate requests, request storms, slow, failed, cancelled and retried requests. Every HTTP request has a story. Know where it started.",
+  "license": "MIT",
+  "author": "Wisen IT Solutions, Chennai, India",
+  "homepage": "https://www.javascripttrainingcourses.com/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Wisen-IT-Solutions-Pvt-Ltd/wisen-ngrequesttrace.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Wisen-IT-Solutions-Pvt-Ltd/wisen-ngrequesttrace/issues"
+  },
+  "sideEffects": false,
+  "keywords": [
+    "angular",
+    "angular-http",
+    "angular-interceptor",
+    "http-debugger",
+    "request-tracing",
+    "api-debugging",
+    "duplicate-requests",
+    "angular-devtools",
+    "rxjs",
+    "http-observability",
+    "request-monitoring",
+    "typescript",
+    "signals",
+    "wisen"
+  ],
+  "peerDependencies": {
+    "@angular/common": ">=20.0.0 <23.0.0",
+    "@angular/core": ">=20.0.0 <23.0.0",
+    "rxjs": "^7.4.0"
+  },
+  "dependencies": {
+    "tslib": "^2.3.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

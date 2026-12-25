@@ -1,0 +1,40 @@
+{
+  "measuredAt": "2026-12-25T08:56:23.849Z",
+  "method": "Angular CLI production build of a minimal zoneless app, gzip -9 of all JS, minus the same app without the library",
+  "angular": "20.3.36",
+  "baselineGzip": 38119,
+  "results": [
+    {
+      "scenario": "core (provideRequestTrace + requestTraceInterceptor)",
+      "incrementalGzip": 11911,
+      "target": 5120,
+      "targetMet": false,
+      "budget": 12288,
+      "withinBudget": true
+    },
+    {
+      "scenario": "core + traceContext + createRequestTraceScope",
+      "incrementalGzip": 12148,
+      "target": null,
+      "targetMet": null,
+      "budget": 12544,
+      "withinBudget": true
+    },
+    {
+      "scenario": "core + RequestTraceService signals",
+      "incrementalGzip": 14463,
+      "target": null,
+      "targetMet": null,
+      "budget": 14848,
+      "withinBudget": true
+    },
+    {
+      "scenario": "full public API",
+      "incrementalGzip": 14934,
+      "target": 12288,
+      "targetMet": false,
+      "budget": 15360,
+      "withinBudget": true
+    }
+  ]
+}

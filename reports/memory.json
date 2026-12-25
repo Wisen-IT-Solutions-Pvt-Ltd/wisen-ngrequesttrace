@@ -1,0 +1,31 @@
+{
+  "measuredAt": "2026-12-25T08:52:38.824Z",
+  "node": "v24.18.0",
+  "note": "heapUsed growth after forced GC, measured from before the engine was created; executions use 1,000 distinct URLs",
+  "results": [
+    {
+      "historyLimit": 100,
+      "executions": 50000,
+      "heapGrowthAfter1000": 1473880,
+      "heapGrowthAfter10000": 1376608,
+      "heapGrowthAfter50000": 1586264,
+      "retained": 100
+    },
+    {
+      "historyLimit": 1000,
+      "executions": 50000,
+      "heapGrowthAfter1000": 516000,
+      "heapGrowthAfter10000": 494512,
+      "heapGrowthAfter50000": 600424,
+      "retained": 1000
+    },
+    {
+      "historyLimit": 10000,
+      "executions": 50000,
+      "heapGrowthAfter1000": 519488,
+      "heapGrowthAfter10000": 4474600,
+      "heapGrowthAfter50000": 4649584,
+      "retained": 10000
+    }
+  ]
+}
