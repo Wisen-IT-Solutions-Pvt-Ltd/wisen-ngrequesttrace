@@ -2,6 +2,8 @@
 
 **Every HTTP request has a story. Know where it started.**
 
+[Documentation](https://wisen-it-solutions-pvt-ltd.github.io/wisen-ngrequesttrace/) · [npm](https://www.npmjs.com/package/wisen-ngrequesttrace) · [GitHub](https://github.com/Wisen-IT-Solutions-Pvt-Ltd/wisen-ngrequesttrace) · [Changelog](https://github.com/Wisen-IT-Solutions-Pvt-Ltd/wisen-ngrequesttrace/blob/main/CHANGELOG.md)
+
 `wisen-ngrequesttrace` is a lightweight Angular developer tool that traces every `HttpClient` execution and explains it: which component and service started it, how long it took, whether it failed, was cancelled or retried, and whether the same API is being called repeatedly or in a storm.
 
 It is a functional interceptor plus a signals-based service. It observes and explains HTTP behaviour; it never changes it: no request or response modification, no retries, no caching, no deduplication, and nothing is sent anywhere.
@@ -266,7 +268,7 @@ attempts:
   - Attempt 3: success — 185 ms
 ```
 
-Repeated subscriptions without a preceding failure are never classified as retries. See [docs/retry-analysis.md](https://github.com/Wisen-IT-Solutions-Pvt-Ltd/wisen-ngrequesttrace/blob/main/docs/retry-analysis.md) for retry operators upstream and downstream of the interceptor.
+Repeated subscriptions without a preceding failure are never classified as retries. See [docs/retry-analysis.md](https://wisen-it-solutions-pvt-ltd.github.io/wisen-ngrequesttrace/retry-analysis.html) for retry operators upstream and downstream of the interceptor.
 
 ## Cancellation analysis
 
@@ -365,7 +367,7 @@ provideRequestTrace({
 
 `/api/customers/42/orders?token=abc#x` is stored as `/api/customers/:id/orders?token=*`. Headers, cookies, request bodies, response bodies and raw errors are never captured. Embedded URL credentials are removed, and the segment after a sensitive key (`/reset-password/<value>`) is redacted. If sanitization fails, or a custom sanitizer throws or returns a non-string, the URL is stored as `[unavailable]` (fail closed).
 
-Arbitrary URL paths and developer-supplied labels cannot be guaranteed free of personal data. Review what your application puts into URLs. See [docs/privacy.md](https://github.com/Wisen-IT-Solutions-Pvt-Ltd/wisen-ngrequesttrace/blob/main/docs/privacy.md).
+Arbitrary URL paths and developer-supplied labels cannot be guaranteed free of personal data. Review what your application puts into URLs. See [docs/privacy.md](https://wisen-it-solutions-pvt-ltd.github.io/wisen-ngrequesttrace/privacy.html).
 
 ## Request filtering
 
@@ -401,7 +403,7 @@ provideRequestTraceReporter(() => {
 });
 ```
 
-Reporters receive frozen, sanitized data. Several reporters can be registered. An exception in a reporter is caught (with one console warning) and never affects the request. Requests a reporter starts synchronously are not traced, which prevents recursion; mark asynchronous ones with `skipRequestTrace()`. Integrations with logging or observability platforms are yours to write; the library ships no SDKs. See [docs/custom-reporters.md](https://github.com/Wisen-IT-Solutions-Pvt-Ltd/wisen-ngrequesttrace/blob/main/docs/custom-reporters.md).
+Reporters receive frozen, sanitized data. Several reporters can be registered. An exception in a reporter is caught (with one console warning) and never affects the request. Requests a reporter starts synchronously are not traced, which prevents recursion; mark asynchronous ones with `skipRequestTrace()`. Integrations with logging or observability platforms are yours to write; the library ships no SDKs. See [docs/custom-reporters.md](https://wisen-it-solutions-pvt-ltd.github.io/wisen-ngrequesttrace/custom-reporters.html).
 
 ## Diagnostic code reference
 
@@ -423,7 +425,7 @@ Reporters receive frozen, sanitized data. Several reporters can be registered. A
 | NRT014 | Response parsing error | error | confirmed / inferred |
 | NRT015 | Diagnostic storage capacity exceeded | warning | confirmed |
 
-Identical diagnostics are stored and reported at most once per `diagnosticCooldownMs` (default 5000 ms). Suppressed repeats are still attached to their traces and counted in `statistics().suppressedDiagnostics`. Details: [docs/diagnostic-codes.md](https://github.com/Wisen-IT-Solutions-Pvt-Ltd/wisen-ngrequesttrace/blob/main/docs/diagnostic-codes.md).
+Identical diagnostics are stored and reported at most once per `diagnosticCooldownMs` (default 5000 ms). Suppressed repeats are still attached to their traces and counted in `statistics().suppressedDiagnostics`. Details: [docs/diagnostic-codes.md](https://wisen-it-solutions-pvt-ltd.github.io/wisen-ngrequesttrace/diagnostic-codes.html).
 
 ## SSR support
 
@@ -496,7 +498,7 @@ There are no timers, DOM observers, stack captures or body cloning. With the def
 | `formatTrace`, `formatDiagnostic`, `formatWaterfall` | functions | Plain-text formatting. |
 | `TRACE_SCHEMA_VERSION` | constant | `1`. |
 
-`RequestTraceService`: signals `history`, `latestTrace`, `pendingRequests`, `statistics`, `diagnostics`, `enabled`, `activeRequestCount`. Observables `traces$`, `diagnostics$`. Methods `getTrace`, `getTraces`, `getPendingRequests`, `analyzePending`, `getDiagnostics`, `getEndpointStatistics`, `getSourceStatistics`, `getStatistics`, `waterfall`, `exportJSON`, `printSummary`, `clearHistory`, `clearDiagnostics`, `enable`, `disable`. Full reference: [docs/api-reference.md](https://github.com/Wisen-IT-Solutions-Pvt-Ltd/wisen-ngrequesttrace/blob/main/docs/api-reference.md).
+`RequestTraceService`: signals `history`, `latestTrace`, `pendingRequests`, `statistics`, `diagnostics`, `enabled`, `activeRequestCount`. Observables `traces$`, `diagnostics$`. Methods `getTrace`, `getTraces`, `getPendingRequests`, `analyzePending`, `getDiagnostics`, `getEndpointStatistics`, `getSourceStatistics`, `getStatistics`, `waterfall`, `exportJSON`, `printSummary`, `clearHistory`, `clearDiagnostics`, `enable`, `disable`. Full reference: [docs/api-reference.md](https://wisen-it-solutions-pvt-ltd.github.io/wisen-ngrequesttrace/api-reference.html).
 
 ## Troubleshooting
 
@@ -531,7 +533,7 @@ There are no timers, DOM observers, stack captures or body cloning. With the def
 - Upload progress requires the XHR backend; `fetch` does not report it. `redirected` is reported by the fetch backend, and inferred from the response URL otherwise.
 - The core bundle is 11.6 KB gzipped, above the 5 KB design target (see [Performance](#performance-benchmarks)).
 
-More: [docs/limitations.md](https://github.com/Wisen-IT-Solutions-Pvt-Ltd/wisen-ngrequesttrace/blob/main/docs/limitations.md).
+More: [docs/limitations.md](https://wisen-it-solutions-pvt-ltd.github.io/wisen-ngrequesttrace/limitations.html).
 
 ## Build and test results
 

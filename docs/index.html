@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>wisen-ngrequesttrace: Angular HttpClient request tracing. Know where every request started.</title>
+<meta name="description" content="wisen-ngrequesttrace is a lightweight Angular library that traces every HttpClient request: component and service attribution, duplicate requests, request storms, slow, failed, cancelled and retried requests, statistics and a request waterfall. Privacy by default, SSR and zoneless safe.">
+<meta name="keywords" content="angular, angular httpclient, angular interceptor, http debugger, request tracing, duplicate requests, api debugging, angular devtools, rxjs, signals, typescript">
+<meta name="author" content="Wisen IT Solutions">
+<link rel="canonical" href="https://wisen-it-solutions-pvt-ltd.github.io/wisen-ngrequesttrace/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="wisen-ngrequesttrace: every HTTP request has a story">
+<meta property="og:description" content="Trace Angular HttpClient requests back to the component and service that started them, and find duplicate, slow, failed, cancelled and retried requests.">
+<meta property="og:url" content="https://wisen-it-solutions-pvt-ltd.github.io/wisen-ngrequesttrace/">
+<meta property="og:site_name" content="wisen-ngrequesttrace">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23c3002f'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='700' font-size='15' fill='white' text-anchor='middle'%3ER%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  "name": "wisen-ngrequesttrace",
+  "description": "Every HTTP request has a story. Know where it started. Request tracing and diagnostics for Angular HttpClient.",
+  "codeRepository": "https://github.com/Wisen-IT-Solutions-Pvt-Ltd/wisen-ngrequesttrace",
+  "programmingLanguage": "TypeScript",
+  "runtimePlatform": "Angular 20, 21, 22",
+  "license": "https://opensource.org/licenses/MIT",
+  "version": "0.1.0",
+  "url": "https://wisen-it-solutions-pvt-ltd.github.io/wisen-ngrequesttrace/",
+  "author": [
+    {"@type": "Person", "name": "Kannan Wisen (Kannan Subash)"},
+    {"@type": "Person", "name": "Gym Prathap"}
+  ],
+  "publisher": {
+    "@type": "Organization",
+    "name": "Wisen IT Solutions",
+    "url": "https://www.javascripttrainingcourses.com/",
+    "email": "info@wisenitsolutions.com",
+    "address": {"@type": "PostalAddress", "addressLocality": "Chennai", "addressCountry": "IN"}
+  }
+}
+</script>
+<style>
+:root{--ink:#1b2130;--muted:#5a6475;--line:#d9dde4;--bg:#fff;--soft:#f6f7f9;--accent:#c3002f;--ok:#1d6b3a;--bad:#a4161a;--warn:#8a5300}
+@media (prefers-color-scheme:dark){:root{--ink:#e6e9ef;--muted:#a3abba;--line:#343b48;--bg:#14171d;--soft:#1b1f27;--accent:#ff6b8b}}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+a{color:var(--accent)}
+header.hero{background:var(--soft);border-bottom:1px solid var(--line)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+.hero .wrap{padding-top:48px;padding-bottom:40px}
+h1{font-size:2.2rem;line-height:1.2;margin:0 0 .5rem}
+.tag{font-size:1.25rem;color:var(--muted);margin:0 0 1.5rem}
+.cta{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center}
+.btn{display:inline-block;padding:.55rem 1rem;border-radius:8px;background:var(--accent);color:#fff;text-decoration:none;font-weight:600}
+.btn.alt{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9rem}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:14px 16px;overflow-x:auto}
+.install{margin:1.25rem 0 0}
+section{padding:36px 0;border-bottom:1px solid var(--line)}
+h2{font-size:1.45rem;margin:0 0 .75rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:var(--bg)}
+.card h3{margin:0 0 .35rem;font-size:1.05rem}
+.card p{margin:0;color:var(--muted)}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600}
+.s-ok{color:var(--ok);font-weight:700}.s-bad{color:var(--bad);font-weight:700}.s-warn{color:var(--warn);font-weight:700}
+ul.docs{columns:2;padding-left:1.1rem}@media(max-width:640px){ul.docs{columns:1}}
+footer{padding:28px 0 48px;color:var(--muted);font-size:.95rem}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <h1>wisen-ngrequesttrace</h1>
+    <p class="tag">Every HTTP request has a story. Know where it started.</p>
+    <p>The browser Network tab shows that <code>GET /api/customers</code> ran four times. It cannot show that three
+      components each subscribed to it during start-up, that one execution was a retry after a 503, or that another was
+      cancelled by a <code>switchMap</code>. wisen-ngrequesttrace records that context at the HttpClient level, where it
+      still exists, and turns it into specific diagnostics. It observes and explains; it never changes a request,
+      a response or its timing, and it sends nothing anywhere.</p>
+    <div class="cta">
+      <a class="btn" href="https://github.com/Wisen-IT-Solutions-Pvt-Ltd/wisen-ngrequesttrace">Source on GitHub</a>
+      <a class="btn alt" href="https://www.npmjs.com/package/wisen-ngrequesttrace">npm</a>
+      <a class="btn alt" href="getting-started.html">Getting started</a>
+    </div>
+    <pre class="install"><code>npm install wisen-ngrequesttrace</code></pre>
+  </div>
+</header>
+
+<main class="wrap">
+  <section>
+    <h2>Two lines of setup</h2>
+<pre><code>import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { provideRequestTrace, requestTraceInterceptor, traceContext } from 'wisen-ngrequesttrace';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideHttpClient(withInterceptors([requestTraceInterceptor])),
+    provideRequestTrace({ slowRequestThreshold: 1000 }),
+  ],
+};
+
+// Say where a request comes from:
+this.http.get('/api/customers', {
+  context: traceContext({ component: 'CustomerListComponent', service: 'CustomerService', method: 'loadCustomers' }),
+});</code></pre>
+<pre><code>[RequestTrace] WARNING — NRT001 Possible duplicate requests
+
+GET /api/customers
+
+3 matching executions within 500 ms (same method, path and query values).
+sources:
+  - CustomerListComponent &gt; CustomerService.getCustomers
+  - CustomerDashboardComponent &gt; CustomerService.getCustomers
+  - CustomerSummaryComponent &gt; CustomerService.getCustomers
+Confidence: inferred</code></pre>
+  </section>
+
+  <section>
+    <h2>What it finds</h2>
+    <div class="grid">
+      <div class="card"><h3>Component and service attribution</h3><p>Explicit metadata through <code>HttpContext</code>, reusable immutable request scopes, and component-to-service propagation. Unattributed requests say <code>Source: Unknown</code>; nothing is guessed.</p></div>
+      <div class="card"><h3>Duplicate requests</h3><p>Exact-equivalent GET requests within a short window, with the components that sent them, and a note when one observable was subscribed more than once.</p></div>
+      <div class="card"><h3>Request storms</h3><p>A bounded sliding window flags bursts of activity, names the busiest endpoint and lists possible causes as hypotheses.</p></div>
+      <div class="card"><h3>Slow and pending requests</h3><p>Global and per-endpoint thresholds, very-slow escalation, and long-pending checks computed on demand, with no timers.</p></div>
+      <div class="card"><h3>Retries and cancellations</h3><p>Retries recognised as confirmed, inferred or possible. Cancellation told apart from completion; <code>take(1)</code> after the response counts as success.</p></div>
+      <div class="card"><h3>Errors, statistics, waterfall</h3><p>HTTP errors with status-specific hints, status 0 never assumed to be CORS. p95/p99, per-endpoint and per-source tables, a JSON waterfall and sanitized export.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Diagnostic codes</h2>
+    <table>
+      <thead><tr><th>Code</th><th>Diagnostic</th><th>Severity</th></tr></thead>
+      <tbody>
+        <tr><td>NRT001</td><td>Possible duplicate requests</td><td class="s-warn">warning</td></tr>
+        <tr><td>NRT002</td><td>HTTP request storm</td><td class="s-warn">warning</td></tr>
+        <tr><td>NRT003</td><td>Slow request / very slow request</td><td class="s-warn">warning / error</td></tr>
+        <tr><td>NRT004</td><td>Request cancelled</td><td>info</td></tr>
+        <tr><td>NRT005</td><td>Retry activity</td><td>info / warning</td></tr>
+        <tr><td>NRT006</td><td>HTTP request failed</td><td class="s-bad">error</td></tr>
+        <tr><td>NRT007</td><td>Long-running pending request</td><td class="s-warn">warning</td></tr>
+        <tr><td>NRT008</td><td>Excessive request concurrency</td><td class="s-warn">warning</td></tr>
+        <tr><td>NRT009</td><td>Repeated endpoint failures</td><td class="s-bad">error</td></tr>
+        <tr><td>NRT010</td><td>Unattributed request (opt-in)</td><td>info</td></tr>
+        <tr><td>NRT011</td><td>Possible transport failure / timeout</td><td class="s-bad">error</td></tr>
+        <tr><td>NRT012</td><td>Repeated mutation request (opt-in)</td><td class="s-warn">warning</td></tr>
+        <tr><td>NRT013</td><td>Incomplete request trace</td><td>warning / info</td></tr>
+        <tr><td>NRT014</td><td>Response parsing error</td><td class="s-bad">error</td></tr>
+        <tr><td>NRT015</td><td>Diagnostic storage capacity exceeded</td><td class="s-warn">warning</td></tr>
+      </tbody>
+    </table>
+    <p>Every diagnostic carries a confidence level (confirmed, inferred or unknown), suggestions and the IDs of the traces involved. <a href="diagnostic-codes.html">Full reference</a>.</p>
+  </section>
+
+  <section>
+    <h2>Safe to leave in your app</h2>
+    <ul>
+      <li><strong>Privacy by default:</strong> query values, fragments, URL credentials, ids and tokens are removed before anything is stored. Headers, cookies and bodies are never captured.</li>
+      <li><strong>Behaviour unchanged:</strong> each RxJS operator scenario (switchMap, retry, share, shareReplay, timeout and more) gives identical results with and without the interceptor.</li>
+      <li><strong>Standalone, zoneless and SSR safe:</strong> per-application state, isolated concurrent server renders, nothing in hydration state.</li>
+      <li><strong>Off in production</strong> unless you opt in with <code>productionEnabled: true</code>; memory bounded by <code>historyLimit</code>.</li>
+      <li><strong>Verified</strong> on Angular 20, 21 and 22; zero runtime dependencies besides <code>tslib</code>.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Documentation</h2>
+    <ul class="docs">
+      <li><a href="getting-started.html">Getting started</a></li>
+      <li><a href="configuration.html">Configuration</a></li>
+      <li><a href="request-attribution.html">Request attribution</a></li>
+      <li><a href="request-scopes.html">Request scopes</a></li>
+      <li><a href="duplicate-detection.html">Duplicate detection</a></li>
+      <li><a href="retry-analysis.html">Retry analysis</a></li>
+      <li><a href="cancellation-tracking.html">Cancellation tracking</a></li>
+      <li><a href="performance-analysis.html">Performance analysis</a></li>
+      <li><a href="diagnostic-codes.html">Diagnostic codes</a></li>
+      <li><a href="privacy.html">Privacy</a></li>
+      <li><a href="custom-reporters.html">Custom reporters</a></li>
+      <li><a href="ssr.html">SSR and hydration</a></li>
+      <li><a href="api-reference.html">API reference</a></li>
+      <li><a href="architecture.html">Architecture</a></li>
+      <li><a href="limitations.html">Known limitations</a></li>
+      <li><a href="https://github.com/Wisen-IT-Solutions-Pvt-Ltd/wisen-ngrequesttrace/blob/main/CHANGELOG.md">Changelog</a></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Learn it in a course</h2>
+    <p>Wisen IT Solutions uses wisen-ngrequesttrace in its
+      <a href="https://www.javascripttrainingcourses.com/frontend/angular-training/" title="Angular Course">Angular Course</a>,
+      where participants build real HttpClient features and use the traces to see why a dashboard calls the same API three
+      times and how <code>switchMap</code> cancels a search request. Its strictly typed trace model is a worked example in our
+      <a href="https://www.javascripttrainingcourses.com/typescript-course/" title="TypeScript Course">TypeScript Course</a>.
+      More courses are on the
+      <a href="https://www.javascripttrainingcourses.com/" title="JavaScript Training Courses by Wisen IT Solutions">Wisen IT Solutions home page</a>.</p>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p>wisen-ngrequesttrace 0.1.0 · MIT License · by Kannan Wisen (Kannan Subash) and Gym Prathap,
+    <a href="https://www.javascripttrainingcourses.com/">Wisen IT Solutions</a>, Chennai, India ·
+    <a href="https://github.com/Wisen-IT-Solutions-Pvt-Ltd/wisen-ngrequesttrace/issues">Report an issue</a> ·
+    <a href="mailto:info@wisenitsolutions.com">info@wisenitsolutions.com</a></p>
+</footer>
+</body>
+</html>

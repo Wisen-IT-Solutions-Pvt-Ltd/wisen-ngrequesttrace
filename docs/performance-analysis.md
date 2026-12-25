@@ -31,4 +31,4 @@ Raised when more than `maxConcurrencyThreshold` (10) executions are active. `sta
 
 ## Statistics
 
-See the README section [Request statistics](../README.md#request-statistics) for denominators and scope (session totals versus retained history).
+See the README section [Request statistics](https://github.com/Wisen-IT-Solutions-Pvt-Ltd/wisen-ngrequesttrace#request-statistics) for denominators and scope (session totals versus retained history).
